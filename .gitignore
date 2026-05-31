@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw source assets (copied into src/assets/ or public/)
+*.mov
+*.mp4
+headshot.png
+longhorn.png
+lths.png
+LLS.png
+parcera.png
+tape.png
+homebowls.png
+memorymanagement.png
+systememulator.png
+wakeup.png
+Final_Report_FRI.pdf
+"Tape Pitch Deck - Demo Day 2026.pdf"
