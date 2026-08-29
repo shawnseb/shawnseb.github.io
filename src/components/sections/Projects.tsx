@@ -1,8 +1,16 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ExternalLink, Play, ChevronRight, X } from 'lucide-react'
 import SectionHeader from '@/components/ui/SectionHeader'
 import { projects, type Project } from '@/data/projects'
+
+const projectPath = (project: Project) => `/projects/${project.id}`
+
+function projectFromPath(pathname: string): Project | null {
+  const match = pathname.match(/^\/projects\/([^/]+)\/?$/)
+  if (!match) return null
+  return projects.find((p) => p.id === decodeURIComponent(match[1])) ?? null
+}
 
 const GithubIcon = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor">
@@ -15,11 +23,14 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
+    const previousTitle = document.title
+    document.title = `${project.title} — Shawn Sebastian`
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      document.title = previousTitle
     }
-  }, [onClose])
+  }, [onClose, project.title])
 
   return (
     <motion.div
@@ -145,9 +156,17 @@ function ProjectCard({
   index: number
   onClick: () => void
 }) {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Let the browser handle new-tab / new-window clicks natively.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    onClick()
+  }
+
   return (
-    <motion.div
-      onClick={onClick}
+    <motion.a
+      href={projectPath(project)}
+      onClick={handleClick}
       className="group flex flex-col rounded-2xl bg-slate-800/70 border border-slate-700 hover:border-blue-400/50 transition-all duration-200 overflow-hidden cursor-pointer"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -208,15 +227,41 @@ function ProjectCard({
           <ChevronRight size={11} />
         </div>
       </div>
-    </motion.div>
+    </motion.a>
   )
 }
 
 export default function Projects() {
-  const [selected, setSelected] = useState<Project | null>(null)
+  const [selected, setSelected] = useState<Project | null>(
+    () => projectFromPath(window.location.pathname)
+  )
   const featured = projects.filter((p: Project) => p.featured)
   const rest = projects.filter((p: Project) => !p.featured)
   const ordered = [...featured, ...rest]
+
+  // Deep link: once the modal is dismissed, land on the Projects section rather
+  // than the top of the page. Deferred to onExitComplete because the open modal
+  // locks body scrolling, which blocks any scroll while it is still mounted.
+  const scrollOnClose = useRef(projectFromPath(window.location.pathname) !== null)
+
+  // Keep the modal in sync with Back / Forward navigation.
+  useEffect(() => {
+    const onPopState = () => setSelected(projectFromPath(window.location.pathname))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const openProject = (project: Project) => {
+    window.history.pushState({ projectId: project.id }, '', projectPath(project))
+    setSelected(project)
+  }
+
+  const closeProject = () => {
+    if (projectFromPath(window.location.pathname)) {
+      window.history.pushState({}, '', '/')
+    }
+    setSelected(null)
+  }
 
   return (
     <section id="projects" className="relative z-10 py-24 px-6">
@@ -240,16 +285,22 @@ export default function Projects() {
               key={project.id}
               project={project}
               index={i}
-              onClick={() => setSelected(project)}
+              onClick={() => openProject(project)}
             />
           ))}
         </div>
       </div>
 
       {/* Modal */}
-      <AnimatePresence>
+      <AnimatePresence
+        onExitComplete={() => {
+          if (!scrollOnClose.current) return
+          scrollOnClose.current = false
+          document.getElementById('projects')?.scrollIntoView()
+        }}
+      >
         {selected && (
-          <ProjectModal project={selected} onClose={() => setSelected(null)} />
+          <ProjectModal project={selected} onClose={closeProject} />
         )}
       </AnimatePresence>
     </section>
