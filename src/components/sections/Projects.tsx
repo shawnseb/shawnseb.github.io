@@ -4,7 +4,7 @@ import { ExternalLink, Play, ChevronRight, X } from 'lucide-react'
 import SectionHeader from '@/components/ui/SectionHeader'
 import { projects, type Project } from '@/data/projects'
 
-const projectPath = (project: Project) => `/projects/${project.id}`
+const projectPath = (project: Project) => project.pageUrl ?? `/projects/${project.id}`
 
 const VIDEO_FILE = /\.(mp4|mov|webm|ogg)$/i
 
@@ -16,10 +16,16 @@ function toEmbedUrl(url: string): string {
   return id ? `https://www.youtube.com/embed/${id}` : url
 }
 
-function projectFromPath(pathname: string): Project | null {
+function projectByPath(pathname: string): Project | null {
   const match = pathname.match(/^\/projects\/([^/]+)\/?$/)
   if (!match) return null
   return projects.find((p) => p.id === decodeURIComponent(match[1])) ?? null
+}
+
+// Projects with a standalone page are never shown in the modal.
+function projectFromPath(pathname: string): Project | null {
+  const project = projectByPath(pathname)
+  return project && !project.pageUrl ? project : null
 }
 
 const GithubIcon = ({ size = 14 }: { size?: number }) => (
@@ -238,7 +244,9 @@ function ProjectCard({
   onClick: () => void
 }) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Let the browser handle new-tab / new-window clicks natively.
+    // Let the browser handle new-tab / new-window clicks natively, and let a
+    // project with its own page navigate there instead of opening the modal.
+    if (project.pageUrl) return
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
     e.preventDefault()
     onClick()
@@ -324,6 +332,12 @@ export default function Projects() {
   // than the top of the page. Deferred to onExitComplete because the open modal
   // locks body scrolling, which blocks any scroll while it is still mounted.
   const scrollOnClose = useRef(projectFromPath(window.location.pathname) !== null)
+
+  // /projects/<id> for a project that has its own page is a redirect to it.
+  useEffect(() => {
+    const target = projectByPath(window.location.pathname)?.pageUrl
+    if (target) window.location.replace(target)
+  }, [])
 
   // Keep the modal in sync with Back / Forward navigation.
   useEffect(() => {

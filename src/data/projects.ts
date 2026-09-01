@@ -14,6 +14,9 @@ export interface Project {
   longDescription: string
   tech: string[]
   liveUrl?: string
+  /** A project with its own standalone page: the card links straight there
+   *  instead of opening the modal, and /projects/<id> redirects to it. */
+  pageUrl?: string
   githubUrl?: string
   mediaUrl?: string
   videos?: { src: string; label: string }[]
@@ -108,10 +111,11 @@ export const projects: Project[] = [
   {
     id: 'homebowls',
     title: 'Homebowls.com',
-    description: 'Multi-vendor marketplace for home-based cooks to sell food online.',
+    description: 'Multi-vendor marketplace giving home cooks the back office of a restaurant — menu, schedule, payments and analytics.',
     longDescription:
-      'Founded and built a full multi-vendor marketplace from scratch. Integrated Stripe for secure payments, managed 10 registered home cooks, and handled the full product lifecycle.',
-    tech: ['React', 'Stripe API', 'JavaScript', 'CSS'],
+      'Founded and built a full multi-vendor marketplace from scratch, for the cook rather than the diner: each kitchen gets its own storefront, a menu editor, two kinds of schedule (a weekly routine and one-off specialty dates), and sales analytics. Reads go straight to Firestore while every write is brokered through a Cloud Function, which keeps account type and Stripe status out of the browser\'s reach. Integrated Stripe Connect for payments and payouts, charging a subscription rather than a commission. Managed 10 registered home cooks and handled the full product lifecycle. The domain has since lapsed, so the case study below documents the system in full.',
+    tech: ['React', 'TypeScript', 'Firebase', 'Cloud Functions', 'Stripe Connect', 'Tailwind CSS'],
+    pageUrl: '/homebowls/',
     thumbnail: thumbHomebowls,
     featured: false,
     gradient: 'from-orange-500/20 to-amber-500/20',

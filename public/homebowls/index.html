@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homebowls — Case Study | Shawn Sebastian</title>
+    <meta name="description" content="A marketplace giving home cooks the back office of a restaurant — menu, schedule, payments and analytics — built on React, Firebase and Stripe Connect." />
+    <meta property="og:title" content="Homebowls — Case Study" />
+    <meta property="og:description" content="A marketplace that gives a home cook the back office of a restaurant, and keeps the commission." />
+    <meta property="og:image" content="/homebowls/screenshots/01-home.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0f172a;          /* slate-900 */
+        --panel: #1e293b;       /* slate-800 */
+        --border: #334155;      /* slate-700 */
+        --text: #e2e8f0;        /* slate-200 */
+        --muted: #94a3b8;       /* slate-400 */
+        --faint: #64748b;       /* slate-500 */
+        --accent: #60a5fa;      /* blue-400 */
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+      .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+      /* Top bar */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+      .back {
+        color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 8px; transition: color .15s;
+      }
+      .back:hover { color: var(--accent); }
+      .topbar .tag { font-size: 12px; color: var(--faint); }
+
+      /* Header */
+      header.hero { padding: 72px 0 40px; }
+      .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+      h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1.05; margin: 0 0 20px; font-weight: 800; letter-spacing: -.02em; }
+      .lede { font-size: 19px; color: var(--muted); margin: 0 0 32px; max-width: 62ch; }
+
+      .meta { display: grid; gap: 14px; padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); }
+      .meta-row { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: baseline; }
+      .meta-key { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+      .meta-val { font-size: 14px; color: var(--text); }
+      @media (max-width: 560px) { .meta-row { grid-template-columns: 1fr; gap: 4px; } }
+
+      /* Body */
+      main { padding-bottom: 96px; }
+      h2 {
+        font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
+        margin: 72px 0 8px; padding-top: 28px; border-top: 1px solid var(--border); font-weight: 600;
+      }
+      h3 { font-size: 25px; line-height: 1.25; margin: 44px 0 12px; font-weight: 700; letter-spacing: -.01em; }
+      p { margin: 0 0 18px; }
+      code {
+        font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em;
+        background: #0b1220; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: #93c5fd;
+      }
+      strong { color: #f1f5f9; font-weight: 600; }
+
+      blockquote {
+        margin: 26px 0; padding: 14px 18px; border-left: 3px solid var(--accent);
+        background: rgba(96, 165, 250, .07); border-radius: 0 10px 10px 0;
+        color: var(--muted); font-size: 14px;
+      }
+      blockquote p { margin: 0; }
+
+      ul.notes { list-style: none; padding: 0; margin: 0 0 18px; }
+      ul.notes li { position: relative; padding-left: 20px; margin-bottom: 14px; }
+      ul.notes li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-size: 12px; top: 3px; }
+
+      /* Figures */
+      figure { margin: 28px 0; }
+      figure img {
+        display: block; width: 100%; height: auto; border-radius: 12px;
+        border: 1px solid var(--border); background: #000;
+      }
+      figcaption { margin-top: 10px; font-size: 12px; color: var(--faint); text-align: center; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 28px 0; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+      .grid-2 figure, .grid-3 figure { margin: 0; }
+      @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+      .phone img { max-width: 300px; margin: 0 auto; }
+
+      footer {
+        border-top: 1px solid var(--border); padding: 32px 0 64px;
+        color: var(--faint); font-size: 13px;
+        display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+      }
+      footer a { color: var(--accent); text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="wrap">
+        <a class="back" href="/#projects">← Back to portfolio</a>
+        <span class="tag mono">CASE STUDY</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <header class="hero">
+        <p class="eyebrow mono">Marketplace · 2023</p>
+        <h1>Homebowls</h1>
+        <p class="lede">
+          A marketplace that gives a home cook the back office of a restaurant — menu,
+          schedule, payments and analytics — and keeps the commission.
+        </p>
+        <div class="meta">
+          <div class="meta-row">
+            <span class="meta-key mono">Stack</span>
+            <span class="meta-val">React 18, TypeScript, Vite, Firebase (Auth, Firestore, Functions, Storage), Stripe Connect</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key mono">Interface</span>
+            <span class="meta-val">Tailwind with NextUI, MUI X charts and date pickers, Framer Motion</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key mono">Surfaces</span>
+            <span class="meta-val">Marketing site, auth and onboarding, chef dashboard, public storefront</span>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <figure>
+          <img src="screenshots/01-home.jpg" alt="Homebowls landing page" />
+          <figcaption>Landing page</figcaption>
+        </figure>
+
+        <h2>The idea</h2>
+        <p>
+          Plenty of people cook well enough to sell, and almost none of them want to run a
+          restaurant. The obstacle is rarely the food — it is everything wrapped around it:
+          taking orders without a phone glued to your hand, telling regulars what is going out
+          on Thursday, getting paid without chasing anyone, and knowing at the end of a month
+          which dishes were actually worth the effort.
+        </p>
+        <p>
+          Homebowls is built for that person rather than for the diner. A cook signs up, gets a
+          storefront of their own, loads a menu, and puts dishes on a calendar. Customers find
+          the kitchen through search and order from a page that belongs to the cook, not to a
+          delivery app.
+        </p>
+        <p>
+          The commercial stance follows from that: the platform charges a subscription instead
+          of taking a cut. When the platform does not earn more from a bigger basket, there is
+          no reason to design for basket size — the features that matter are the ones that save
+          a cook time.
+        </p>
+
+        <h2>How it works</h2>
+
+        <h3>Reads are direct. Writes are brokered.</h3>
+        <p>
+          The browser talks to Firestore for reads — a store document, a user profile, a search
+          query. Nothing writes from the client. Every mutation goes through a Cloud Function:
+          <code>updateUser</code>, <code>updateStore</code>, <code>setupAccountType</code>.
+        </p>
+        <p>
+          That indirection buys one specific thing: a set of fields the client can read but
+          never set. Account type, Stripe status and the user's own id live in an
+          <code>immutable</code> block on the user document, and a browser holding an auth token
+          cannot promote itself to a chef or mark its own payouts enabled. Stripe onboarding
+          hangs off the same boundary — the function mints an account link, the browser is sent
+          to Stripe, and the resulting account state is written back where the client cannot
+          reach it.
+        </p>
+
+        <h3>Onboarding is a state, not a wizard</h3>
+        <p>
+          Getting a cook to the dashboard takes three things: a verified email address, an
+          account type, and completed Stripe onboarding. The obvious implementation stores a
+          step number and advances it. This one stores nothing — the setup page reads live auth
+          and profile state and derives which step is outstanding, every time it renders.
+          Refresh mid-flow, come back three days later on another device, finish Stripe in a
+          second tab: the page works out where you are from the truth rather than from a counter
+          that may have drifted from it.
+        </p>
+        <p>Account type is the one irreversible choice, and the interface says so before you commit.</p>
+        <figure>
+          <img src="screenshots/04-onboarding.jpg" alt="Onboarding and verification gate" />
+          <figcaption>Profile setup — the outstanding step is derived, never stored</figcaption>
+        </figure>
+
+        <h3>Three collections, two shapes of read</h3>
+        <p>
+          A <code>users</code> document holds identity, billing and notification preferences. A
+          <code>stores</code> document, keyed by the cook's own id, holds everything about the
+          kitchen: the menu array, sales analytics, and both schedules. Keeping the menu inline
+          means the dashboard loads a kitchen in a single read rather than fanning out per dish.
+        </p>
+        <p>
+          Search cannot work that way — Firestore will not index into a nested array for loose
+          keyword matching — so a third collection holds a denormalised index of store name and
+          item keywords, flattened to token arrays. The search box debounces at 400ms, cuts the
+          query to at most twenty tokens, runs an <code>or</code> across name and keywords capped
+          at ten results, and drops any response a newer keystroke has superseded.
+        </p>
+        <figure>
+          <img src="screenshots/12-search.jpg" alt="Kitchen search results" />
+          <figcaption>Search, served by a denormalised keyword index</figcaption>
+        </figure>
+
+        <h2>Running a kitchen</h2>
+        <blockquote>
+          <p>
+            Screens are captured against a seeded demo kitchen running on the Firebase emulator
+            suite. Dish photography and sales figures are sample data.
+          </p>
+        </blockquote>
+
+        <h3>The menu editor is the app</h3>
+        <p>
+          The screen a cook lives in: a dish list, a photo carousel backed by Firebase Storage,
+          cuisine and dish type, dietary restrictions, price, and a flag for whether the dish
+          belongs to the weekly routine.
+        </p>
+        <p>
+          Unsaved work is tracked by holding the whole menu as a serialised string and comparing
+          it against the last known database state. It is an unusual choice next to per-field
+          dirty flags, and it buys an exact answer to one question — has anything changed? —
+          which drives both the Save button and the browser's leave-the-page warning.
+        </p>
+        <p>Visibility is encoded in the list itself: hidden dishes render grey, live ones green.</p>
+        <div class="grid-2">
+          <figure>
+            <img src="screenshots/07-menu-editor.jpg" alt="Menu item editor with photo carousel" />
+            <figcaption>Menu item editor</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/06-menu-list.jpg" alt="Menu list" />
+            <figcaption>Menu list — grey is hidden, green is live</figcaption>
+          </figure>
+        </div>
+
+        <h3>Two ways to plan a week</h3>
+        <p>
+          Cooking to sell has two rhythms, and collapsing them into one calendar would have made
+          both worse. Some dishes are a routine — the things regulars expect on a Monday. Others
+          are one-offs: a roast for a specific Saturday.
+        </p>
+        <p>
+          So the schedule has two tabs backed by two shapes of data. Routine items are stored
+          against a weekday number and repeat until removed; specialty items are stored against
+          an exact date. The calendar badges days that have something on them, and the whole day
+          is the unit you edit — add dishes, clear the day, save — which is how a cook plans out
+          loud.
+        </p>
+        <div class="grid-3">
+          <figure>
+            <img src="screenshots/09-specialty-day.jpg" alt="Specialty schedule for a single day" />
+            <figcaption>A day is the unit you edit</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/08-specialty.jpg" alt="Month view with badged days" />
+            <figcaption>Month view, badged</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/10-routine.jpg" alt="Routine weekly schedule" />
+            <figcaption>Routine, by weekday</figcaption>
+          </figure>
+        </div>
+
+        <h3>Knowing what is worth cooking</h3>
+        <p>
+          The analytics screen answers one question: which dishes earn their place. Units sold
+          and revenue are deliberately not stacked into a single number — the bars carry counts,
+          the rail carries money, and the two read against each other. A dish can be popular and
+          barely profitable, and that gap is the interesting part.
+        </p>
+        <p>
+          Chart and list share one sorted array and one colour ramp, so a bar and its revenue row
+          always carry the same colour.
+        </p>
+        <div class="grid-2">
+          <figure>
+            <img src="screenshots/05-sales.jpg" alt="Sales analytics dashboard" />
+            <figcaption>Sales analytics — sample data</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/11-chef-info.jpg" alt="Chef profile" />
+            <figcaption>Chef profile</figcaption>
+          </figure>
+        </div>
+
+        <h2>The customer side</h2>
+        <p>
+          Every kitchen gets a storefront at its own URL — the thing a cook can put in a bio or
+          send to a regular. It carries the kitchen's name, where it cooks from, and the
+          published menu with photography, dish type, dietary tags and price. Hidden dishes never
+          reach it: the same flag that greys a row in the editor keeps the dish off the public
+          page.
+        </p>
+        <figure>
+          <img src="screenshots/13-storefront.jpg" alt="Public storefront" />
+          <figcaption>A kitchen's public storefront</figcaption>
+        </figure>
+        <div class="grid-2">
+          <figure class="phone">
+            <img src="screenshots/16-storefront-mobile.jpg" alt="Storefront on mobile" />
+            <figcaption>Storefront on mobile</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="screenshots/17-home-mobile.jpg" alt="Landing page on mobile" />
+            <figcaption>Landing page on mobile</figcaption>
+          </figure>
+        </div>
+
+        <h2>Interface decisions</h2>
+        <ul class="notes">
+          <li><strong>Fire as the brand, green as the action.</strong> The wordmark takes a red-to-yellow gradient over black, with the same gradient blurred behind the logo to suggest a flame. Green is held back for things you can click, so the palette never competes with itself.</li>
+          <li><strong>An atmosphere that is generated, not shipped.</strong> The hero particle field and spotlight are drawn at runtime rather than loaded as artwork.</li>
+          <li><strong>Three component libraries, on purpose.</strong> NextUI carries the app shell and forms, MUI X supplies the chart and date picker — genuinely hard components to hand-roll — and Tailwind handles everything bespoke. The cost is bundle size and two design vocabularies to reconcile; the benefit is that a calendar with per-day badges took an afternoon instead of a week.</li>
+          <li><strong>Toasts for outcomes, not narration.</strong> Feedback appears when something happened the screen cannot show on its own, and sign-in confirmation is deferred across the redirect so it lands on the page you end up on.</li>
+          <li><strong>Empty states are part of the design.</strong> A cook with no sales gets an explanation rather than an empty axis; a dish with no photo shows a labelled placeholder rather than a broken image.</li>
+        </ul>
+        <div class="grid-2">
+          <figure>
+            <img src="screenshots/15-waitlist.jpg" alt="Waitlist" />
+            <figcaption>Waitlist</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/14-checkout-success.jpg" alt="Checkout return page" />
+            <figcaption>Checkout return</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/02-signin.jpg" alt="Sign in" />
+            <figcaption>Sign in</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/03-signup.jpg" alt="Sign up" />
+            <figcaption>Sign up</figcaption>
+          </figure>
+        </div>
+
+        <h2>Where it goes next</h2>
+        <ul class="notes">
+          <li><strong>Cart and checkout.</strong> The Stripe return pages exist on both outcomes; the basket that leads to them is what turns the storefront from a menu into a shop.</li>
+          <li><strong>Orders for cooks.</strong> The dashboard says what sold historically, not what is waiting to be cooked tonight.</li>
+          <li><strong>Per-dish pages.</strong> Deep links into a single dish, which is what people actually share.</li>
+          <li><strong>Keeping the search index honest.</strong> The denormalised index needs a function that updates it whenever a menu changes.</li>
+          <li><strong>Code splitting.</strong> Four UI libraries plus the Firebase SDK ship as one chunk today.</li>
+        </ul>
+      </main>
+    </div>
+
+    <div class="wrap">
+      <footer>
+        <span>Homebowls is no longer hosted — this case study stands in for the live site.</span>
+        <a href="/#projects">← Back to portfolio</a>
+      </footer>
+    </div>
+  </body>
+</html>
