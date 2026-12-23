@@ -14,15 +14,13 @@ export interface Project {
   longDescription: string
   tech: string[]
   liveUrl?: string
-  /** A project with its own standalone page: the card links straight there
-   *  instead of opening the modal, and /projects/<id> redirects to it. */
+  /** A project with its own standalone page: the list links straight there
+   *  instead of to /projects/<id>, and /projects/<id> redirects to it. */
   pageUrl?: string
   githubUrl?: string
   mediaUrl?: string
   videos?: { src: string; label: string }[]
   thumbnail?: string
-  featured: boolean
-  gradient: string
 }
 
 export const projects: Project[] = [
@@ -49,8 +47,6 @@ export const projects: Project[] = [
       },
     ],
     thumbnail: thumbRoboticArm,
-    featured: true,
-    gradient: 'from-violet-500/20 to-indigo-500/20',
   },
   {
     id: 'laser-calibration',
@@ -67,8 +63,6 @@ export const projects: Project[] = [
       },
     ],
     thumbnail: thumbLaserCalibration,
-    featured: true,
-    gradient: 'from-amber-500/20 to-yellow-500/20',
   },
   {
     id: 'reactionwheel',
@@ -80,8 +74,6 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/tasfri236-design/wheel',
     mediaUrl: '/reaction-wheel.mp4',
     thumbnail: thumbReactionWheel,
-    featured: true,
-    gradient: 'from-blue-500/20 to-cyan-500/20',
   },
   {
     id: 'pcbcopilot',
@@ -93,8 +85,6 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ShreyasRiddle/pcb-copilot',
     liveUrl: 'https://devpost.com/software/pcb-copilot',
     thumbnail: thumbPCB,
-    featured: false,
-    gradient: 'from-rose-500/20 to-pink-500/20',
   },
   {
     id: 'wakeup',
@@ -105,8 +95,6 @@ export const projects: Project[] = [
     tech: ['React', 'Firebase', 'Google Calendar API', 'Google OAuth 2.0', 'AI Agents', 'Image Recognition'],
     githubUrl: 'https://github.com/shawnseb/WakeUp',
     thumbnail: thumbWakeUp,
-    featured: false,
-    gradient: 'from-emerald-500/20 to-teal-500/20',
   },
   {
     id: 'homebowls',
@@ -115,10 +103,8 @@ export const projects: Project[] = [
     longDescription:
       'Founded and built a full multi-vendor marketplace from scratch, for the cook rather than the diner: each kitchen gets its own storefront, a menu editor, two kinds of schedule (a weekly routine and one-off specialty dates), and sales analytics. Reads go straight to Firestore while every write is brokered through a Cloud Function, which keeps account type and Stripe status out of the browser\'s reach. Integrated Stripe Connect for payments and payouts, charging a subscription rather than a commission. Managed 10 registered home cooks and handled the full product lifecycle. The domain has since lapsed, so the case study below documents the system in full.',
     tech: ['React', 'TypeScript', 'Firebase', 'Cloud Functions', 'Stripe Connect', 'Tailwind CSS'],
-    pageUrl: '/homebowls/',
+    pageUrl: '/homebowls/index.html',
     thumbnail: thumbHomebowls,
-    featured: false,
-    gradient: 'from-orange-500/20 to-amber-500/20',
   },
   {
     id: 'cpu-emulator',
@@ -128,8 +114,6 @@ export const projects: Project[] = [
       'Engineered a hardware emulator for the chArm-v3 ISA with a five-stage pipeline (fetch, decode, execute, memory, writeback) and a two-level cache simulator, achieving a 15% improvement in execution speed. Validated hazard control mechanisms with 10+ test cases, ensuring robust performance across diverse scenarios.',
     tech: ['C', 'Pipelining', 'Cache Simulation', 'Hazard Control'],
     thumbnail: thumbCPU,
-    featured: false,
-    gradient: 'from-slate-400/20 to-zinc-500/20',
   },
   {
     id: 'memory-management',
@@ -139,7 +123,5 @@ export const projects: Project[] = [
       'Engineered a memory management system with malloc, free list, and free() using coalescing for dynamic memory allocation. Achieved 93% space efficiency through optimized block management and validated with 30+ test cases for robust performance.',
     tech: ['C', 'Memory Management', 'Dynamic Allocation', 'Coalescing'],
     thumbnail: thumbMemory,
-    featured: false,
-    gradient: 'from-cyan-500/20 to-sky-500/20',
   },
 ]
