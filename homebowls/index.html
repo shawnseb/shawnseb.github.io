@@ -9,118 +9,40 @@
     <meta property="og:description" content="A marketplace that gives a home cook the back office of a restaurant, and keeps the commission." />
     <meta property="og:image" content="/homebowls/screenshots/01-home.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
-      :root {
-        --bg: #0f172a;          /* slate-900 */
-        --panel: #1e293b;       /* slate-800 */
-        --border: #334155;      /* slate-700 */
-        --text: #e2e8f0;        /* slate-200 */
-        --muted: #94a3b8;       /* slate-400 */
-        --faint: #64748b;       /* slate-500 */
-        --accent: #60a5fa;      /* blue-400 */
-      }
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-        line-height: 1.7;
-        -webkit-font-smoothing: antialiased;
-      }
-      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-      .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
-
-      /* Top bar */
-      .topbar {
-        position: sticky; top: 0; z-index: 20;
-        background: rgba(15, 23, 42, 0.9);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
-      }
-      .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-      .back {
-        color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
-        display: inline-flex; align-items: center; gap: 8px; transition: color .15s;
-      }
-      .back:hover { color: var(--accent); }
-      .topbar .tag { font-size: 12px; color: var(--faint); }
-
-      /* Header */
-      header.hero { padding: 72px 0 40px; }
-      .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
-      h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1.05; margin: 0 0 20px; font-weight: 800; letter-spacing: -.02em; }
-      .lede { font-size: 19px; color: var(--muted); margin: 0 0 32px; max-width: 62ch; }
-
-      .meta { display: grid; gap: 14px; padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); }
-      .meta-row { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: baseline; }
-      .meta-key { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
-      .meta-val { font-size: 14px; color: var(--text); }
-      @media (max-width: 560px) { .meta-row { grid-template-columns: 1fr; gap: 4px; } }
-
-      /* Body */
-      main { padding-bottom: 96px; }
-      h2 {
-        font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
-        margin: 72px 0 8px; padding-top: 28px; border-top: 1px solid var(--border); font-weight: 600;
-      }
-      h3 { font-size: 25px; line-height: 1.25; margin: 44px 0 12px; font-weight: 700; letter-spacing: -.01em; }
-      p { margin: 0 0 18px; }
-      code {
-        font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em;
-        background: #0b1220; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: #93c5fd;
-      }
-      strong { color: #f1f5f9; font-weight: 600; }
-
-      blockquote {
-        margin: 26px 0; padding: 14px 18px; border-left: 3px solid var(--accent);
-        background: rgba(96, 165, 250, .07); border-radius: 0 10px 10px 0;
-        color: var(--muted); font-size: 14px;
-      }
-      blockquote p { margin: 0; }
-
-      ul.notes { list-style: none; padding: 0; margin: 0 0 18px; }
-      ul.notes li { position: relative; padding-left: 20px; margin-bottom: 14px; }
-      ul.notes li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-size: 12px; top: 3px; }
-
-      /* Figures */
-      figure { margin: 28px 0; }
-      figure img {
-        display: block; width: 100%; height: auto; border-radius: 12px;
-        border: 1px solid var(--border); background: #000;
-      }
-      figcaption { margin-top: 10px; font-size: 12px; color: var(--faint); text-align: center; }
-      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 28px 0; }
-      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
-      .grid-2 figure, .grid-3 figure { margin: 0; }
-      @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-      .phone img { max-width: 300px; margin: 0 auto; }
-
-      footer {
-        border-top: 1px solid var(--border); padding: 32px 0 64px;
-        color: var(--faint); font-size: 13px;
-        display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
-      }
-      footer a { color: var(--accent); text-decoration: none; }
-      footer a:hover { text-decoration: underline; }
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
+      body { margin: 0; }
+      a { color: light-dark(#1a56a8, #8ab4f8); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+      .topbar { padding-top: 48px; }
+      h1 { font-size: 1.75rem; margin: 8px 0; }
+      h2 { font-size: 1.15rem; margin: 48px 0 12px; }
+      h3 { font-size: 1rem; margin: 24px 0 0; }
+      p { margin: 8px 0; }
+      .meta-row { margin: 8px 0; }
+      .meta-key { font-weight: 600; }
+      .meta-key::after { content: ": "; }
+      blockquote { margin: 16px 0; opacity: .65; }
+      ul { padding-left: 20px; }
+      li { margin-bottom: 8px; }
+      figure { margin: 24px 0; }
+      figure img { display: block; max-width: 100%; height: auto; }
+      figcaption { font-size: .85rem; opacity: .65; }
+      .phone img { max-width: min(300px, 100%); }
+      footer { margin: 48px 0 96px; }
+      footer span { display: block; opacity: .65; }
     </style>
   </head>
   <body>
     <div class="topbar">
       <div class="wrap">
         <a class="back" href="/#projects">← Back to portfolio</a>
-        <span class="tag mono">CASE STUDY</span>
       </div>
     </div>
 
     <div class="wrap">
       <header class="hero">
-        <p class="eyebrow mono">Marketplace · 2023</p>
         <h1>Homebowls</h1>
         <p class="lede">
           A marketplace that gives a home cook the back office of a restaurant — menu,
@@ -128,15 +50,15 @@
         </p>
         <div class="meta">
           <div class="meta-row">
-            <span class="meta-key mono">Stack</span>
+            <span class="meta-key">Stack</span>
             <span class="meta-val">React 18, TypeScript, Vite, Firebase (Auth, Firestore, Functions, Storage), Stripe Connect</span>
           </div>
           <div class="meta-row">
-            <span class="meta-key mono">Interface</span>
+            <span class="meta-key">Interface</span>
             <span class="meta-val">Tailwind with NextUI, MUI X charts and date pickers, Framer Motion</span>
           </div>
           <div class="meta-row">
-            <span class="meta-key mono">Surfaces</span>
+            <span class="meta-key">Surfaces</span>
             <span class="meta-val">Marketing site, auth and onboarding, chef dashboard, public storefront</span>
           </div>
         </div>
